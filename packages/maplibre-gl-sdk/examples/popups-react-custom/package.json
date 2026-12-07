@@ -10,18 +10,18 @@
   },
   "dependencies": {
     "@mapka/maplibre-gl-sdk": "workspace:*",
-    "@turf/random": "^7.4.0",
+    "@turf/random": "^7.5.1",
     "es-toolkit": "^1.53.2",
-    "maplibre-gl": "^6.18.0",
+    "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.1"
   }
 }
