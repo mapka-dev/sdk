@@ -30,21 +30,21 @@
   "author": "chyzwar",
   "license": "Apache-2.0",
   "dependencies": {
-    "@maplibre/maplibre-gl-style-spec": "^26.8.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.1.0",
     "@types/geojson": "^7946.0.16",
     "es-toolkit": "^1.53.2",
     "html-to-image": "^1.11.13",
     "ky": "^2.2.0",
-    "maplibre-gl": "^6.18.0",
-    "preact": "^11.2.0",
+    "maplibre-gl": "^6.21.0",
+    "preact": "^11.3.0",
     "supercluster": "^9.1.0",
-    "terra-draw": "^1.39.0",
+    "terra-draw": "^1.40.0",
     "terra-draw-maplibre-gl-adapter": "^1.5.0"
   },
   "devDependencies": {
     "@chyzwar/tsconfig": "^0.4.0",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/preact": "^3.2.6",
     "@typescript/native": "npm:typescript@^7.0.2",
     "happy-dom": "^21.0.4",
@@ -52,7 +52,7 @@
     "lightningcss-cli": "^1.33.0",
     "nodemon": "^3.1.14",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.1"
   },
   "files": [
     "src/",
