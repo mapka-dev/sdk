@@ -4,6 +4,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.0](https://github.com/mapka-dev/sdk/compare/v0.18.2...v0.19.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** consumers that declare maplibre-gl or @maplibre/maplibre-gl-style-spec themselves must use ^6.21 and ^27, or two style-spec copies break their type checks.
+
+### Features
+
+* **deps:** maplibre-gl 6.21, style-spec 27 and upgrades ([#32](https://github.com/mapka-dev/sdk/issues/32)) - by @
+
 ## [0.18.2](https://github.com/mapka-dev/sdk/compare/v0.18.1...v0.18.2) (2026-11-15)
 
 **Note:** Version bump only for package @mapka/maplibre-gl-sdk
