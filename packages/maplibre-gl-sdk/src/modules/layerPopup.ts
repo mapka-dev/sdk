@@ -1,10 +1,29 @@
 import { get } from "es-toolkit/compat";
-import { isBoolean, isPlainObject } from "es-toolkit";
+import { evaluate } from "./expression.js";
+import { closeHoverPopup, showHoverPopup } from "./hoverPopup.js";
 import { closeOnMapClickPopups, getPopupId } from "./popup.js";
-import type { MapMouseEvent, MapGeoJSONFeature, LngLat, Point } from "maplibre-gl";
+import type { MapMouseEvent, MapGeoJSONFeature, LngLat, StyleSpecification } from "maplibre-gl";
 import type { MapkaMap } from "../map.js";
-import type { MapkaLayerPopupOptions } from "../types/popup.js";
-import type { MapkaPopupOptions } from "../types/popup.js";
+import type {
+  MapkaLayerPopupContent,
+  MapkaLayerPopupOptions,
+  MapkaPopupContent,
+  MapkaPopupOptions,
+} from "../types/popup.js";
+
+type LayerPopup = MapkaLayerPopupOptions | boolean | undefined;
+
+const layerPopup = (metadata: unknown) => get(metadata, "mapka.popup") as LayerPopup;
+
+/** MapLibre's style diff ignores the metadata of the layers it keeps */
+export function updateLayerMetadata(map: MapkaMap, { layers }: StyleSpecification) {
+  for (const { id, metadata } of layers) {
+    const layer = map.getLayer(id);
+    if (layer) {
+      layer.metadata = metadata;
+    }
+  }
+}
 
 function genericPropertiesToPopup(feature: MapGeoJSONFeature, lngLat: LngLat): MapkaPopupOptions {
   const { id, properties, layer } = feature;
@@ -21,65 +40,86 @@ function genericPropertiesToPopup(feature: MapGeoJSONFeature, lngLat: LngLat): M
     },
   };
 }
-function buildConfigDrivenPopup(
+
+function popupContent(
+  { title, description, rows }: MapkaLayerPopupContent,
   feature: MapGeoJSONFeature,
-  config: MapkaLayerPopupOptions,
-  lngLat: LngLat,
-): MapkaPopupOptions {
-  throw new Error("Not implemented", { cause: { config, feature, lngLat } });
-}
+  zoom: number,
+): MapkaPopupContent | null {
+  const text = (value: unknown) => {
+    const evaluated = evaluate(value, feature, zoom);
+    return evaluated == null ? undefined : String(evaluated);
+  };
 
-function getFeaturePopups(
-  map: MapkaMap,
-  point: Point,
-  lngLat: LngLat,
-  trigger: "click" | "hover",
-): MapkaPopupOptions[] {
-  const features = map.queryRenderedFeatures(point);
-  const popups: MapkaPopupOptions[] = [];
-
-  for (const feature of features) {
-    const {
-      layer: { metadata },
-    } = feature;
-
-    const mapkaPopup = get(metadata, "mapka.popup") as MapkaLayerPopupOptions | boolean | undefined;
-
-    if (!mapkaPopup) {
-      continue;
-    }
-
-    if (isBoolean(mapkaPopup)) {
-      popups.push(genericPropertiesToPopup(feature, lngLat));
-      continue;
-    }
-
-    if (isPlainObject(mapkaPopup)) {
-      if (mapkaPopup.trigger && mapkaPopup.trigger !== trigger) {
-        continue;
-      }
-      popups.push(buildConfigDrivenPopup(feature, mapkaPopup, lngLat));
-    }
-  }
-
-  return popups;
+  const content = {
+    title: text(title),
+    description: text(description),
+    rows: rows?.map(({ name, value }) => ({
+      name: text(name) ?? "",
+      value: evaluate(value, feature, zoom),
+    })),
+  };
+  return content.title || content.description || content.rows?.length ? content : null;
 }
 
 export function openClickPopups(map: MapkaMap, { lngLat, point }: MapMouseEvent) {
   closeOnMapClickPopups(map);
 
-  const featurePopups = getFeaturePopups(map, point, lngLat, "click");
-  if (featurePopups.length === 0) {
-    return;
+  const zoom = map.getZoom();
+  const popups: MapkaPopupOptions[] = [];
+
+  for (const feature of map.queryRenderedFeatures(point)) {
+    const popup = layerPopup(map.getLayer(feature.layer.id)?.metadata);
+    if (popup === true) {
+      popups.push(genericPropertiesToPopup(feature, lngLat));
+    } else if (popup && popup.trigger !== "hover") {
+      const id = evaluate(popup.id, feature, zoom);
+      const content = popupContent(popup.content, feature, zoom);
+      if (content) {
+        popups.push({
+          id: id == null ? getPopupId({}) : String(id),
+          lngLat: lngLat.toArray(),
+          content,
+        });
+      }
+    }
   }
-  map.openPopup(featurePopups);
+
+  if (popups.length > 0) {
+    map.openPopup(popups);
+  }
 }
 
-export function openOnHoverPopups(map: MapkaMap, { lngLat, point }: MapMouseEvent) {
-  const featurePopups = getFeaturePopups(map, point, lngLat, "hover");
+function hoverContents(map: MapkaMap): Map<string, MapkaLayerPopupContent> {
+  const contents = new Map<string, MapkaLayerPopupContent>();
+  for (const id of map.getLayersOrder()) {
+    const popup = layerPopup(map.getLayer(id)?.metadata);
+    if (typeof popup === "object" && popup.trigger === "hover") {
+      contents.set(id, popup.content);
+    }
+  }
+  return contents;
+}
 
-  if (featurePopups.length === 0) {
+export function updateHoverPopup(map: MapkaMap, { lngLat, point, originalEvent }: MapMouseEvent) {
+  if (map.isMoving()) {
     return;
   }
-  map.openPopup(featurePopups);
+
+  const overMarker = originalEvent.target !== map.getCanvas();
+  if (overMarker) {
+    closeHoverPopup(map);
+    return;
+  }
+
+  const contents = hoverContents(map);
+  const [feature] = map.queryRenderedFeatures(point, { layers: [...contents.keys()] });
+  const configured = feature && contents.get(feature.layer.id);
+  const content = configured && popupContent(configured, feature, map.getZoom());
+
+  if (content) {
+    showHoverPopup(map, lngLat, content);
+  } else {
+    closeHoverPopup(map);
+  }
 }

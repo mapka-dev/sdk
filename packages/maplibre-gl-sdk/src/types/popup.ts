@@ -46,14 +46,15 @@ export interface MapkaPopupOptionsResolved extends MapkaPopupOptions {
 }
 
 export interface MapkaLayerPopupContent {
-  title: ExpressionSpecification | string;
-  description: ExpressionSpecification | string;
+  title?: ExpressionSpecification | string;
+  description?: ExpressionSpecification | string;
   rows?: MapkaLayerPopupRow[];
 }
 
 export interface MapkaLayerPopupOptions {
   id?: ExpressionSpecification | string;
-  trigger?: "hover" | "click" | "always";
+  /** Defaults to "click" */
+  trigger?: "hover" | "click";
   content: MapkaLayerPopupContent;
 }
 
