@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.0](https://github.com/mapka-dev/sdk/compare/v0.19.0...v0.20.0) (2026-12-26)
+
+### Features
+
+* show a layer's popup on hover and evaluate its expressions ([#33](https://github.com/mapka-dev/sdk/issues/33)) ([e95264e](https://github.com/mapka-dev/sdk/commit/e95264edd2da107860b869b5dacd6f1e93e6660b)) - by @chyzwar
+
 ## [0.19.0](https://github.com/mapka-dev/sdk/compare/v0.18.2...v0.19.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
