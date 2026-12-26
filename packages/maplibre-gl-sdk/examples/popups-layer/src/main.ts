@@ -93,4 +93,26 @@ map.on("load", () => {
       },
     },
   });
+
+  map.addLayer({
+    id: "points-hover-layer",
+    type: "circle",
+    source: "points",
+    paint: {
+      "circle-radius": 24,
+      "circle-color": "#007cbf",
+      "circle-opacity": 0.15,
+    },
+    metadata: {
+      mapka: {
+        popup: {
+          trigger: "hover",
+          content: {
+            title: ["get", "name"],
+            description: ["get", "description"],
+          },
+        },
+      },
+    },
+  });
 });

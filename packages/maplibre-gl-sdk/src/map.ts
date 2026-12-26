@@ -23,7 +23,9 @@ import type { MapkaMarkerOptions } from "./types/marker.js";
 import type { MapkaExportOptions } from "./types/export.js";
 import type { MapkaPopupOptions, MapkaPopupOptionsResolved } from "./types/popup.js";
 import type { MapkaAddLayerObject } from "./types/layer.js";
-import { openClickPopups } from "./modules/layerPopup.js";
+import { closeHoverPopup } from "./modules/hoverPopup.js";
+import { openClickPopups, updateHoverPopup } from "./modules/layerPopup.js";
+import type { MapkaHoverPopup } from "./modules/hoverPopup.js";
 
 export interface MapkaMapOptions extends MapOptions {
   maxPopups?: number;
@@ -85,6 +87,7 @@ export class MapkaMap extends maplibregl.Map {
   public maxPopups: number = 1;
   public scrollPopups: boolean = true;
   public popups: MapMapkaPopup[] = [];
+  public hoverPopup: MapkaHoverPopup | null = null;
 
   public constructor({
     transformRequest,
@@ -107,6 +110,14 @@ export class MapkaMap extends maplibregl.Map {
       openClickPopups(this, event);
     });
 
+    super.on("mousemove", (event: maplibregl.MapMouseEvent) => {
+      updateHoverPopup(this, event);
+    });
+
+    super.on("mouseout", () => {
+      closeHoverPopup(this);
+    });
+
     super.on("zoomend", () => {
       reconciliatePopups(this);
     });
@@ -121,6 +132,8 @@ export class MapkaMap extends maplibregl.Map {
     options: StyleSwapOptions & StyleOptions = {},
   ) {
     const { transformStyle = noopTransformStyle, ...rest } = options;
+
+    closeHoverPopup(this);
 
     super.setStyle(style, {
       ...rest,
@@ -163,6 +176,7 @@ export class MapkaMap extends maplibregl.Map {
 
   public removePopups() {
     closePopups(this);
+    closeHoverPopup(this);
   }
 
   public async export(options?: MapkaExportOptions) {

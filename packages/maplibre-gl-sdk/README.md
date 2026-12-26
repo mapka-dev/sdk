@@ -218,6 +218,37 @@ map.openPopup({
 });
 ```
 
+### Layer Popups
+
+A layer describes the popup of its features in `metadata.mapka.popup`, so a style carries its popups with it.
+
+```ts
+map.addLayer({
+  id: 'prices',
+  type: 'fill',
+  source: 'prices',
+  metadata: {
+    mapka: {
+      popup: {
+        trigger: 'hover',
+        content: {
+          title: ['get', 'name'],
+          description: ['concat', ['number-format', ['get', 'price'], { locale: 'en' }], ' PLN/m²'],
+        },
+      },
+    },
+  },
+});
+```
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `trigger` | `'click' \| 'hover'` | `click` is the default. `hover` shows one popup that follows the pointer, for the topmost feature under it. A tap opens it on a touch screen. |
+| `content` | `{ title?, description?, rows? }` | Each text, and each row's `name` and `value`, is a value or a MapLibre [expression](https://maplibre.org/maplibre-style-spec/expressions/) on the feature |
+| `id` | `string` or expression | Identifies a click popup, for `closePopup` and `updatePopup` |
+
+`popup: true` opens a popup on click that lists all of the feature's properties.
+
 ### Updating Popups
 
 Requires the `id` property to be set on the popup options.

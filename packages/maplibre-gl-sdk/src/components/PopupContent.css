@@ -100,3 +100,17 @@
 .mapka-popup-button-primary:hover {
   background: #3a3a3a;
 }
+
+.mapka-popup-hover {
+  pointer-events: none;
+}
+
+.mapka-popup-hover .mapka-popup-content {
+  gap: 2px;
+  padding: 8px 12px;
+}
+
+.mapka-popup-hover .mapka-popup-title {
+  font-size: 14px;
+  line-height: 20px;
+}
