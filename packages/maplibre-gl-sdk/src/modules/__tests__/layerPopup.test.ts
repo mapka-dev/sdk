@@ -34,6 +34,7 @@ function createMap(layers: TestLayer[], properties: Record<string, unknown> | nu
             .map((layer) => ({
               geometry: { type: "Polygon", coordinates: [] },
               properties,
+              state: {},
               layer: { id: layer.id, metadata: metadataOf(layer) },
             }))
         : [],
@@ -102,6 +103,7 @@ describe("updateHoverPopup", () => {
       {
         geometry: { type: "Polygon", coordinates: [] },
         properties: { name: "Gdynia", price: 2 },
+        state: {},
         layer: { id: "prices", metadata: metadataOf({ id: "prices", popup: price }) },
       },
     ]);
@@ -160,6 +162,44 @@ describe("updateHoverPopup", () => {
     expect(withoutHover.hoverPopup).toBeNull();
   });
 
+  it("opens nothing for a feature its content says nothing of", () => {
+    const map = createMap([{ id: "prices", popup: hover({ title: ["get", "name"] }) }], {});
+
+    updateHoverPopup(map, pointer());
+
+    expect(map.hoverPopup).toBeNull();
+  });
+
+  it("warns of a broken expression once, however far the pointer goes", () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue();
+    const broken = ["get"] as unknown as string;
+    const popup = hover({ title: "Sopot", description: broken });
+    const map = createMap([{ id: "prices", popup }], {});
+
+    updateHoverPopup(map, pointer());
+    updateHoverPopup(map, pointer());
+
+    expect(textOf(map)).toBe("Sopot");
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it("evaluates the geometry type as paint expressions do, and the feature's state", () => {
+    const popup = hover({ title: ["geometry-type"], description: ["feature-state", "note"] });
+    const map = createMap([{ id: "prices", popup }], {});
+    map.queryRenderedFeatures.mockReturnValue([
+      {
+        geometry: { type: "MultiPolygon", coordinates: [] },
+        properties: {},
+        state: { note: "Selected" },
+        layer: { id: "prices", metadata: metadataOf({ id: "prices", popup }) },
+      },
+    ]);
+
+    updateHoverPopup(map, pointer());
+
+    expect(textOf(map)).toBe("PolygonSelected");
+  });
+
   it("stays on its feature while the map moves", () => {
     const map = createMap([{ id: "prices", popup: price }], { name: "Sopot", price: 1 });
     updateHoverPopup(map, pointer());
@@ -215,6 +255,15 @@ describe("openClickPopups", () => {
         },
       }),
     ]);
+  });
+
+  it("opens nothing for a feature its content says nothing of", () => {
+    const popup: MapkaLayerPopupOptions = { content: { title: ["get", "name"] } };
+    const map = createMap([{ id: "prices", popup }], {});
+
+    openClickPopups(map, pointer());
+
+    expect(map.openPopup).not.toHaveBeenCalled();
   });
 
   it("leaves a hover popup to the pointer", () => {

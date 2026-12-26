@@ -22,6 +22,7 @@ export function evaluate(value: unknown, feature: MapGeoJSONFeature, zoom: numbe
   if (!Array.isArray(value) || !isExpression(value)) {
     return value;
   }
-  const { id, properties, geometry } = feature;
-  return parse(value)?.evaluate({ zoom }, { id, properties, type: geometry.type } as Feature);
+  const { id, properties, geometry, state } = feature;
+  const type = geometry.type.replace("Multi", "");
+  return parse(value)?.evaluate({ zoom }, { id, properties, type } as Feature, state);
 }

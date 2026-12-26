@@ -244,7 +244,7 @@ map.addLayer({
 | Option | Type | Description |
 |--------|------|-------------|
 | `trigger` | `'click' \| 'hover'` | `click` is the default. `hover` shows one popup that follows the pointer, for the topmost feature under it. A tap opens it on a touch screen. |
-| `content` | `{ title?, description?, rows? }` | Each text, and each row's `name` and `value`, is a value or a MapLibre [expression](https://maplibre.org/maplibre-style-spec/expressions/) on the feature |
+| `content` | `{ title?, description?, rows? }` | Each text, and each row's `name` and `value`, is a value or a MapLibre [expression](https://maplibre.org/maplibre-style-spec/expressions/) on the feature, except `global-state`. A feature that yields no text and no rows opens no popup |
 | `id` | `string` or expression | Identifies a click popup, for `closePopup` and `updatePopup` |
 
 `popup: true` opens a popup on click that lists all of the feature's properties.

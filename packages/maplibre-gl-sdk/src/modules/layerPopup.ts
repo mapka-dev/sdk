@@ -2,7 +2,7 @@ import { get } from "es-toolkit/compat";
 import { evaluate } from "./expression.js";
 import { closeHoverPopup, showHoverPopup } from "./hoverPopup.js";
 import { closeOnMapClickPopups, getPopupId } from "./popup.js";
-import type { MapMouseEvent, MapGeoJSONFeature, LngLat } from "maplibre-gl";
+import type { MapMouseEvent, MapGeoJSONFeature, LngLat, StyleSpecification } from "maplibre-gl";
 import type { MapkaMap } from "../map.js";
 import type {
   MapkaLayerPopupContent,
@@ -14,6 +14,16 @@ import type {
 type LayerPopup = MapkaLayerPopupOptions | boolean | undefined;
 
 const layerPopup = (metadata: unknown) => get(metadata, "mapka.popup") as LayerPopup;
+
+/** MapLibre's style diff ignores the metadata of the layers it keeps */
+export function updateLayerMetadata(map: MapkaMap, { layers }: StyleSpecification) {
+  for (const { id, metadata } of layers) {
+    const layer = map.getLayer(id);
+    if (layer) {
+      layer.metadata = metadata;
+    }
+  }
+}
 
 function genericPropertiesToPopup(feature: MapGeoJSONFeature, lngLat: LngLat): MapkaPopupOptions {
   const { id, properties, layer } = feature;
@@ -35,13 +45,13 @@ function popupContent(
   { title, description, rows }: MapkaLayerPopupContent,
   feature: MapGeoJSONFeature,
   zoom: number,
-): MapkaPopupContent {
+): MapkaPopupContent | null {
   const text = (value: unknown) => {
     const evaluated = evaluate(value, feature, zoom);
     return evaluated == null ? undefined : String(evaluated);
   };
 
-  return {
+  const content = {
     title: text(title),
     description: text(description),
     rows: rows?.map(({ name, value }) => ({
@@ -49,32 +59,31 @@ function popupContent(
       value: evaluate(value, feature, zoom),
     })),
   };
+  return content.title || content.description || content.rows?.length ? content : null;
 }
 
 export function openClickPopups(map: MapkaMap, { lngLat, point }: MapMouseEvent) {
   closeOnMapClickPopups(map);
 
   const zoom = map.getZoom();
-  const popups = map.queryRenderedFeatures(point).flatMap((feature): MapkaPopupOptions[] => {
-    const popup = layerPopup(feature.layer.metadata);
-    if (!popup) {
-      return [];
-    }
+  const popups: MapkaPopupOptions[] = [];
+
+  for (const feature of map.queryRenderedFeatures(point)) {
+    const popup = layerPopup(map.getLayer(feature.layer.id)?.metadata);
     if (popup === true) {
-      return [genericPropertiesToPopup(feature, lngLat)];
+      popups.push(genericPropertiesToPopup(feature, lngLat));
+    } else if (popup && popup.trigger !== "hover") {
+      const id = evaluate(popup.id, feature, zoom);
+      const content = popupContent(popup.content, feature, zoom);
+      if (content) {
+        popups.push({
+          id: id == null ? getPopupId({}) : String(id),
+          lngLat: lngLat.toArray(),
+          content,
+        });
+      }
     }
-    if (popup.trigger === "hover") {
-      return [];
-    }
-    const id = evaluate(popup.id, feature, zoom);
-    return [
-      {
-        id: id == null ? getPopupId({}) : String(id),
-        lngLat: lngLat.toArray(),
-        content: popupContent(popup.content, feature, zoom),
-      },
-    ];
-  });
+  }
 
   if (popups.length > 0) {
     map.openPopup(popups);
@@ -105,10 +114,11 @@ export function updateHoverPopup(map: MapkaMap, { lngLat, point, originalEvent }
 
   const contents = hoverContents(map);
   const [feature] = map.queryRenderedFeatures(point, { layers: [...contents.keys()] });
-  const content = feature && contents.get(feature.layer.id);
+  const configured = feature && contents.get(feature.layer.id);
+  const content = configured && popupContent(configured, feature, map.getZoom());
 
   if (content) {
-    showHoverPopup(map, lngLat, popupContent(content, feature, map.getZoom()));
+    showHoverPopup(map, lngLat, content);
   } else {
     closeHoverPopup(map);
   }

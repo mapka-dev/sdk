@@ -24,7 +24,7 @@ import type { MapkaExportOptions } from "./types/export.js";
 import type { MapkaPopupOptions, MapkaPopupOptionsResolved } from "./types/popup.js";
 import type { MapkaAddLayerObject } from "./types/layer.js";
 import { closeHoverPopup } from "./modules/hoverPopup.js";
-import { openClickPopups, updateHoverPopup } from "./modules/layerPopup.js";
+import { openClickPopups, updateHoverPopup, updateLayerMetadata } from "./modules/layerPopup.js";
 import type { MapkaHoverPopup } from "./modules/hoverPopup.js";
 
 export interface MapkaMapOptions extends MapOptions {
@@ -139,7 +139,9 @@ export class MapkaMap extends maplibregl.Map {
       ...rest,
       transformStyle: (prev, next) => {
         addStyleDiffMarkers(this, next);
-        return transformStyle(prev, next);
+        const transformed = transformStyle(prev, next);
+        updateLayerMetadata(this, transformed);
+        return transformed;
       },
     });
 
