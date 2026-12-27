@@ -40,7 +40,7 @@ export async function exportMap(
         .then((dataUrl) => {
           const img = new Image();
           img.src = dataUrl;
-          img.onload = () => resolve(img);
+          img.onload = () => { resolve(img); };
           img.onerror = reject;
         })
         .catch(reject)

@@ -69,7 +69,7 @@ const fullFeaturedMarker: MapkaMarkerOptions = {
       ],
       primaryAction: {
         label: "Book Now",
-        onClick: () => console.log("Booking hotel..."),
+        onClick: () => { console.log("Booking hotel..."); },
       },
     },
   },
@@ -133,7 +133,7 @@ const eventMarker: MapkaMarkerOptions = {
       ],
       primaryAction: {
         label: "Get Tickets",
-        onClick: () => console.log("Getting tickets..."),
+        onClick: () => { console.log("Getting tickets..."); },
       },
     },
   },
@@ -184,7 +184,7 @@ map.on("load", () => {
       description: "This popup was opened via map.openPopup() after the map loaded.",
       primaryAction: {
         label: "Close",
-        onClick: () => map.closePopup("programmatic-popup"),
+        onClick: () => { map.closePopup("programmatic-popup"); },
       },
     },
   } satisfies MapkaPopupOptions);

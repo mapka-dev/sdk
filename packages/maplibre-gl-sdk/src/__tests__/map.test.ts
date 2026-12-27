@@ -27,10 +27,12 @@ vi.mock("maplibre-gl", () => ({
     queryRenderedFeatures = () => [
       { geometry: { type: "Point" }, properties: {}, state: {}, layer: { id: "prices" } },
     ];
+
     setMissingStyleImageResolver() {}
     on(type: string, listener: Listener) {
       this.listeners[type] = listener;
     }
+
     setStyle(
       style: StyleSpecification,
       { transformStyle }: { transformStyle: (prev: undefined, next: StyleSpecification) => void },
@@ -49,13 +51,14 @@ const styleWith = (popup: MapkaLayerPopupOptions): StyleSpecification => ({
 function createMap() {
   const map = new MapkaMap({ apiKey: "key", container: "map" });
   const { listeners } = map as unknown as { listeners: Record<string, Listener> };
-  const point = () =>
+  const point = () => {
     listeners.mousemove?.({
       lngLat: { toArray: () => [0, 0] },
       point: { x: 0, y: 0 },
       originalEvent: { target: canvas },
     });
-  const text = () => (map.hoverPopup as MapkaHoverPopup | null)?.container.textContent;
+  };
+  const text = () => (map.hoverPopup)?.container.textContent;
   return { map, listeners, point, text };
 }
 

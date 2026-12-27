@@ -114,12 +114,12 @@ const Toolbar = ({
 }: ToolbarProps) => {
   return (
     <div className="maplibregl-ctrl maplibregl-ctrl-group">
-      {availableModes.map((mode) => (
+      {availableModes.map(mode => (
         <ModeButton
           key={mode}
           mode={mode}
           isActive={activeMode === mode}
-          onClick={() => onModeChange(mode)}
+          onClick={() => { onModeChange(mode); }}
         />
       ))}
       {hasFeatures && <ClearButton onClick={onClear} />}
@@ -141,7 +141,7 @@ export class MapkaDrawControl implements IControl {
   private map: MapkaMap | undefined;
   private container: HTMLDivElement | undefined;
   private draw: TerraDraw | undefined;
-  private options: Required<MapkaDrawControlOptions>;
+  private readonly options: Required<MapkaDrawControlOptions>;
 
   constructor({
     modes = defaultModes,
@@ -156,7 +156,8 @@ export class MapkaDrawControl implements IControl {
   private whenMapLoaded(callback: () => void) {
     if (this.map?.isStyleLoaded()) {
       callback();
-    } else {
+    }
+    else {
       this.map?.once("style.load", callback);
     }
   }
@@ -267,7 +268,7 @@ export class MapkaDrawControl implements IControl {
     });
   }
 
-  private handleModeChange = (mode: DrawMode): void => {
+  private readonly handleModeChange = (mode: DrawMode): void => {
     if (!this.draw) return;
 
     const activeMode = this.draw?.getMode();
@@ -275,17 +276,18 @@ export class MapkaDrawControl implements IControl {
     if (activeMode === mode) {
       this.draw.setMode("static");
       this.render();
-    } else {
+    }
+    else {
       this.draw.setMode(mode);
       this.render();
     }
   };
 
-  private handleClear = (): void => {
+  private readonly handleClear = (): void => {
     this.clear();
   };
 
-  private render = () => {
+  private readonly render = () => {
     if (!this.container) {
       this.map?.logger.error("Draw control container not found for rendering");
       return;

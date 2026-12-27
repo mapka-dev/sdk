@@ -18,14 +18,14 @@ export function ImageCarousel({
   const handlePrev = (e: Event) => {
     e.stopPropagation();
     if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
+      setCurrentIndex(prev => prev - 1);
     }
   };
 
   const handleNext = (e: Event) => {
     e.stopPropagation();
     if (currentIndex < imageUrls.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
+      setCurrentIndex(prev => prev + 1);
     }
   };
 

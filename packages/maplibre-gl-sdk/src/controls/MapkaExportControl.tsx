@@ -27,7 +27,7 @@ const Button = ({ isExporting, onClick }: { isExporting: boolean; onClick: () =>
 export class MapkaExportControl implements IControl {
   private map: MapkaMap | undefined;
   private container: HTMLDivElement | undefined;
-  private options: MapkaExportControlOptions;
+  private readonly options: MapkaExportControlOptions;
   private isExporting = false;
 
   constructor(options: MapkaExportControlOptions = {}) {
@@ -50,7 +50,7 @@ export class MapkaExportControl implements IControl {
     this.map?.logger.error(error, "Failed to export map image");
   }
 
-  private onClick = async (): Promise<void> => {
+  private readonly onClick = async (): Promise<void> => {
     if (!this.map || this.isExporting) return;
 
     this.isExporting = true;
@@ -63,8 +63,8 @@ export class MapkaExportControl implements IControl {
         hidePopups: false,
         ...this.options,
       })
-      .then((img) => this.downloadImage(img))
-      .catch((error) => this.handleError(error))
+      .then((img) => { this.downloadImage(img); })
+      .catch((error) => { this.handleError(error); })
       .finally(() => {
         this.isExporting = false;
         this.render();

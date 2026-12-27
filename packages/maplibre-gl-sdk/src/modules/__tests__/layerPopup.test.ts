@@ -24,21 +24,20 @@ function createMap(layers: TestLayer[], properties: Record<string, unknown> | nu
     isMoving: vi.fn(() => false),
     getLayersOrder: () => layers.map(({ id }) => id),
     getLayer: (id: string) => {
-      const layer = layers.find((candidate) => candidate.id === id);
+      const layer = layers.find(candidate => candidate.id === id);
       return layer && { id, metadata: metadataOf(layer) };
     },
     queryRenderedFeatures: vi.fn((_point: unknown, options?: { layers?: string[] }) =>
       properties
         ? layers
             .filter(({ id }) => options?.layers?.includes(id) ?? true)
-            .map((layer) => ({
+            .map(layer => ({
               geometry: { type: "Polygon", coordinates: [] },
               properties,
               state: {},
               layer: { id: layer.id, metadata: metadataOf(layer) },
             }))
-        : [],
-    ),
+        : []),
     openPopup: vi.fn(),
   };
   return map as typeof map & MapkaMap;
@@ -216,7 +215,7 @@ describe("closeHoverPopup", () => {
   it("does nothing without an open popup", () => {
     const map = createMap([], null);
 
-    expect(() => closeHoverPopup(map)).not.toThrow();
+    expect(() => { closeHoverPopup(map); }).not.toThrow();
   });
 });
 

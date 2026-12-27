@@ -266,7 +266,7 @@ describe("markers", () => {
     it("should handle empty markers array", () => {
       const map = createMockMap({ markers: [] });
 
-      expect(() => removeMarkers(map)).not.toThrow();
+      expect(() => { removeMarkers(map); }).not.toThrow();
       expect(map.markers).toEqual([]);
     });
   });

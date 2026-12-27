@@ -43,17 +43,17 @@ const noopTransformRequest: RequestTransformFunction = (url) => {
 
 const createTransformRequest =
   (apiKey: string, transformRequest?: RequestTransformFunction | null): RequestTransformFunction =>
-  (url) => {
-    if (url.includes("mapka.dev") || url.includes("mapka.localhost")) {
-      return {
-        url,
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-        },
-      };
-    }
-    return transformRequest ? transformRequest(url) : noopTransformRequest(url);
-  };
+    (url) => {
+      if (url.includes("mapka.dev") || url.includes("mapka.localhost")) {
+        return {
+          url,
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+          },
+        };
+      }
+      return transformRequest ? transformRequest(url) : noopTransformRequest(url);
+    };
 
 const noopTransformStyle: TransformStyleFunction = (_, next) => {
   return next;
@@ -104,7 +104,7 @@ export class MapkaMap extends maplibregl.Map {
     this.maxPopups = maxPopups;
     this.scrollPopups = scrollPopups;
 
-    super.setMissingStyleImageResolver((id) => resolveLayerIcon(this, id));
+    super.setMissingStyleImageResolver(async id => resolveLayerIcon(this, id));
 
     super.on("click", (event: maplibregl.MapMouseEvent) => {
       openClickPopups(this, event);

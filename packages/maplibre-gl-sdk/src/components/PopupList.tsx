@@ -72,20 +72,22 @@ export function PopupList({ items }: PopupCollectionProps) {
   return (
     <div class="mapka-popup-list-wrapper">
       <div class="mapka-popup-list">
-        {content instanceof HTMLElement ? (
-          <PopupCustomElement key={id} popup={content} />
-        ) : (
-          <PopupContent
-            key={id}
-            title={content.title}
-            description={content.description}
-            rows={content.rows}
-            imageUrls={content.imageUrls}
-            primaryAction={content.primaryAction}
-            closeButton={false}
-            onClose={noop}
-          />
-        )}
+        {content instanceof HTMLElement
+          ? (
+              <PopupCustomElement key={id} popup={content} />
+            )
+          : (
+              <PopupContent
+                key={id}
+                title={content.title}
+                description={content.description}
+                rows={content.rows}
+                imageUrls={content.imageUrls}
+                primaryAction={content.primaryAction}
+                closeButton={false}
+                onClose={noop}
+              />
+            )}
       </div>
       {items.length > 1 && (
         <PopupListNav

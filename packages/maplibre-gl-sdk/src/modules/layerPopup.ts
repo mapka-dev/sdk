@@ -72,7 +72,8 @@ export function openClickPopups(map: MapkaMap, { lngLat, point }: MapMouseEvent)
     const popup = layerPopup(map.getLayer(feature.layer.id)?.metadata);
     if (popup === true) {
       popups.push(genericPropertiesToPopup(feature, lngLat));
-    } else if (popup && popup.trigger !== "hover") {
+    }
+    else if (popup && popup.trigger !== "hover") {
       const id = evaluate(popup.id, feature, zoom);
       const content = popupContent(popup.content, feature, zoom);
       if (content) {
@@ -119,7 +120,8 @@ export function updateHoverPopup(map: MapkaMap, { lngLat, point, originalEvent }
 
   if (content) {
     showHoverPopup(map, lngLat, content);
-  } else {
+  }
+  else {
     closeHoverPopup(map);
   }
 }

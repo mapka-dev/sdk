@@ -17,13 +17,13 @@ let pendingIds: string[] = [];
  * in one request, populates svgCache, and resolves waiting callers.
  */
 const flushIcons = debounce(() => {
-  const idsToFetch = uniq(pendingIds).filter((id) => !svgCache.has(id));
+  const idsToFetch = uniq(pendingIds).filter(id => !svgCache.has(id));
   if (idsToFetch.length === 0) return;
 
   pendingIds = [];
 
   ky.get(`${getMapkaUrl()}/v1/icons`, {
-    searchParams: idsToFetch.map((id) => ["ids", id]),
+    searchParams: idsToFetch.map(id => ["ids", id]),
   })
     .json<Icon[]>()
     .then((data) => {
@@ -52,7 +52,7 @@ const flushIcons = debounce(() => {
  * Batched and cached across callers; concurrent requests for the same
  * id share one fetch.
  */
-export function loadMarkerIcon(id: string): Promise<string> {
+export async function loadMarkerIcon(id: string): Promise<string> {
   const cached = svgCache.get(id);
   if (cached) return Promise.resolve(cached);
 
@@ -84,7 +84,8 @@ export async function resolveLayerIcon(map: MapkaMap, id: string): Promise<void>
     if (!map.hasImage(id)) {
       map.addImage(id, img);
     }
-  } catch (err) {
+  }
+  catch (err) {
     map.logger.warn(`[mapka] Failed to load layer icon "${id}":`, err);
   }
 }

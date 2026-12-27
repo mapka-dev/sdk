@@ -47,10 +47,11 @@ function clustersByLocation(
     if ("cluster" in properties) {
       const leaves = sc.getLeaves(properties.cluster_id, Infinity);
       clusters.push({
-        options: leaves.map((point) => all[point.properties.index]),
+        options: leaves.map(point => all[point.properties.index]),
         lngLat: geometry.coordinates,
       });
-    } else {
+    }
+    else {
       const opt = all[properties.index];
       clusters.push({
         options: [opt],
@@ -68,16 +69,16 @@ function clustersFromPopups(
   const clusters: PopupCluster[] = [];
   for (const popup of popups) {
     clusters.push({
-      options: popup.options.filter((opt) => notUpdated.includes(opt)),
+      options: popup.options.filter(opt => notUpdated.includes(opt)),
       lngLat: popup.popup.getLngLat().toArray(),
     });
   }
-  return clusters.filter((cluster) => cluster.options.length > 0);
+  return clusters.filter(cluster => cluster.options.length > 0);
 }
 
 function clusterKey(cluster: PopupCluster): string {
   return cluster.options
-    .map((o) => o.id)
+    .map(o => o.id)
     .sort()
     .join("-");
 }
@@ -89,8 +90,8 @@ function actionsByClustersChanges(
   close: ClosePopupAction[];
   create: CreatePopupAction[];
 } {
-  const prevByKey = new Map(prev.map((c) => [clusterKey(c), c]));
-  const nextByKey = new Map(next.map((c) => [clusterKey(c), c]));
+  const prevByKey = new Map(prev.map(c => [clusterKey(c), c]));
+  const nextByKey = new Map(next.map(c => [clusterKey(c), c]));
 
   const close: ClosePopupAction[] = [];
   const create: CreatePopupAction[] = [];
@@ -99,7 +100,7 @@ function actionsByClustersChanges(
     if (!nextByKey.has(key)) {
       close.push({
         type: "close",
-        ids: cluster.options.map((o) => o.id),
+        ids: cluster.options.map(o => o.id),
       });
     }
   }
@@ -126,9 +127,10 @@ function actionsByProximity(
 
   for (const popup of popups) {
     for (const opt of popup.options) {
-      if (newOptions.find((o) => o.id === opt.id)) {
+      if (newOptions.find(o => o.id === opt.id)) {
         updated.push(opt);
-      } else {
+      }
+      else {
         nonUpdated.push(opt);
       }
     }
@@ -138,8 +140,8 @@ function actionsByProximity(
   const nextClusters = clustersByLocation(nonUpdated, newOptions, zoom);
   const { close, create } = actionsByClustersChanges(prevClusters, nextClusters);
 
-  const updatedIds = updated.map((opt) => opt.id);
-  const closeIds = close.flatMap((opt) => opt.ids);
+  const updatedIds = updated.map(opt => opt.id);
+  const closeIds = close.flatMap(opt => opt.ids);
 
   return [
     {
@@ -157,13 +159,13 @@ export function actionsByChanges(
   const updated = [];
 
   for (const popup of popups) {
-    if (newOptions.find((o) => popup.ids.includes(o.id))) {
+    if (newOptions.find(o => popup.ids.includes(o.id))) {
       updated.push(popup);
     }
   }
 
   return [
-    ...updated.map((popup) => ({
+    ...updated.map(popup => ({
       type: "close" as const,
       ids: popup.ids,
     })),
@@ -183,7 +185,8 @@ export function computePopupGroups(
 
   if (map.scrollPopups) {
     return actionsByProximity(popups, newOptions, zoom);
-  } else {
+  }
+  else {
     return actionsByChanges(popups, newOptions);
   }
 }

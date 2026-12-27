@@ -27,7 +27,7 @@ function createMockPopup(
       lngLat,
       content,
       ...(overrides.closeOnClick !== undefined && { closeOnClick: overrides.closeOnClick }),
-    } as MapkaPopupOptionsResolved,
+    },
   ];
 
   return {
@@ -53,7 +53,7 @@ function createMockPopupGroup(count: number): MapMapkaPopup {
       id,
       lngLat: [i, i],
       content: { title: `Item ${i}` },
-    } as MapkaPopupOptionsResolved);
+    });
   }
 
   return {
@@ -112,7 +112,7 @@ describe("popup", () => {
     it("should handle empty popups array", () => {
       const map = createMockMap({ popups: [] });
 
-      expect(() => closePopups(map)).not.toThrow();
+      expect(() => { closePopups(map); }).not.toThrow();
       expect(map.popups).toEqual([]);
     });
 

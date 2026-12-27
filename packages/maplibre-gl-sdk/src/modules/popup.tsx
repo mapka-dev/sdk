@@ -13,11 +13,11 @@ export function getPopupId(popup: { id?: string }) {
 }
 
 function getOnClose(map: MapkaMap, id: string) {
-  return () => closePopupsByIds(map, [id]);
+  return () => { closePopupsByIds(map, [id]); };
 }
 
 function hasObjectContent(options: MapkaPopupOptions[]) {
-  return options.some((opt) => isPlainObject(opt.content));
+  return options.some(opt => isPlainObject(opt.content));
 }
 
 function resolveContentCreators(options: MapkaPopupOptions[]): MapkaPopupOptionsResolved[] {
@@ -30,7 +30,8 @@ function resolveContentCreators(options: MapkaPopupOptions[]): MapkaPopupOptions
         id,
         content: opt.content(id),
       };
-    } else {
+    }
+    else {
       return {
         ...opt,
         id,
@@ -59,7 +60,8 @@ function createNewPopup(map: MapkaMap, options: MapkaPopupOptionsResolved[]) {
       .setLngLat(lngLat)
       .setDOMContent(container)
       .addTo(map);
-  } else {
+  }
+  else {
     if (content instanceof HTMLElement) {
       popup = new Popup({
         ...opts,
@@ -68,7 +70,8 @@ function createNewPopup(map: MapkaMap, options: MapkaPopupOptionsResolved[]) {
         .setLngLat(lngLat)
         .setDOMContent(content)
         .addTo(map);
-    } else {
+    }
+    else {
       popup = new Popup({
         ...opts,
         closeButton: false,
@@ -113,14 +116,15 @@ export function reconciliatePopups(map: MapkaMap, options: MapkaPopupOptions[] =
   for (const action of actions) {
     if (action.type === "close") {
       closePopupsByIds(map, action.ids);
-    } else if (action.type === "create") {
+    }
+    else if (action.type === "create") {
       createNewPopup(map, action.options);
     }
   }
 
   enforceMaxPopups(map);
 
-  return resolved.map((opt) => opt.id);
+  return resolved.map(opt => opt.id);
 }
 
 export function closeOnMapClickPopups(map: MapkaMap) {
@@ -155,12 +159,13 @@ export function closePopupsByIds(map: MapkaMap, ids: string[]) {
   const toReRender: MapMapkaPopup[] = [];
 
   for (const popup of map.popups) {
-    const itemIndex = popup.ids.findIndex((id) => ids.includes(id));
+    const itemIndex = popup.ids.findIndex(id => ids.includes(id));
     if (itemIndex < 0) continue;
 
     if (popup.ids.length === 1) {
       toClose.push(popup);
-    } else if (popup.ids.length > 1) {
+    }
+    else if (popup.ids.length > 1) {
       popup.ids.splice(itemIndex, 1);
       popup.options.splice(itemIndex, 1);
 
