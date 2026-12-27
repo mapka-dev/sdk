@@ -20,7 +20,7 @@ export async function exportMap(
       toPng(container, {
         skipFonts: navigator.userAgent.includes("Firefox"),
         filter: (node) => {
-          if (node.classList) {
+          if (node instanceof Element) {
             const isControlsVisibleOrNotControl =
               !hideControls || !node.classList.contains("maplibregl-control-container");
             const isMarkersVisibleOrNotMarker =
@@ -40,7 +40,9 @@ export async function exportMap(
         .then((dataUrl) => {
           const img = new Image();
           img.src = dataUrl;
-          img.onload = () => resolve(img);
+          img.onload = () => {
+            resolve(img);
+          };
           img.onerror = reject;
         })
         .catch(reject)

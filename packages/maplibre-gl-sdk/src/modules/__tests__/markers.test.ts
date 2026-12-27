@@ -216,7 +216,7 @@ describe("markers", () => {
           id: "popup-default-offset",
           offset: expect.objectContaining({
             bottom: [0, -38.1],
-          }),
+          }) as unknown,
         }),
       );
     });
@@ -266,7 +266,9 @@ describe("markers", () => {
     it("should handle empty markers array", () => {
       const map = createMockMap({ markers: [] });
 
-      expect(() => removeMarkers(map)).not.toThrow();
+      expect(() => {
+        removeMarkers(map);
+      }).not.toThrow();
       expect(map.markers).toEqual([]);
     });
   });

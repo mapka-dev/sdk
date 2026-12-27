@@ -17,7 +17,7 @@ setWorkerUrl(workerUrl);
 
 const points = randomPoint(2500, { bbox: US_BBOX });
 
-const properties: Map<string, RealEstateProperty> = new Map();
+const properties = new Map<string, RealEstateProperty>();
 points.features.forEach((_, index) => {
   const id = `property-${index}`;
   properties.set(id, generateProperty(id));
@@ -46,9 +46,11 @@ function createMarkerElement(id: string, zoomLevel: ZoomLevel): HTMLElement {
 
   if (zoomLevel === "low") {
     element.innerHTML = `<div class="marker-dot marker-dot-small"></div>`;
-  } else if (zoomLevel === "medium") {
+  }
+  else if (zoomLevel === "medium") {
     element.innerHTML = `<div class="marker-dot marker-dot-large"></div>`;
-  } else {
+  }
+  else {
     const priceLabel = property ? formatPrice(property.price) : "$0";
     element.innerHTML = `<div class="marker-price-label">${priceLabel}</div>`;
   }
@@ -61,15 +63,17 @@ function updateMarkerElements(zoom: number) {
   const markerElements = document.querySelectorAll(".custom-marker");
 
   markerElements.forEach((el) => {
-    const id = (el as HTMLElement).dataset.id;
+    const { id } = (el as HTMLElement).dataset;
     if (!id) return;
 
     const property = properties.get(id);
     if (zoomLevel === "low") {
       el.innerHTML = `<div class="marker-dot marker-dot-small"></div>`;
-    } else if (zoomLevel === "medium") {
+    }
+    else if (zoomLevel === "medium") {
       el.innerHTML = `<div class="marker-dot marker-dot-large"></div>`;
-    } else {
+    }
+    else {
       const priceLabel = property ? formatPrice(property.price) : "$0";
       el.innerHTML = `<div class="marker-price-label">${priceLabel}</div>`;
     }
@@ -131,7 +135,7 @@ const markers: MapkaMarkerOptions[] = points.features.map((feature, index) => {
 
 // Initialize the map centered on US
 const map = new MapkaMap({
-  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY,
+  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY as string,
   container: "map",
   style: MapStyle.MaputnikOSMLiberty,
   center: [-98.5795, 39.8283],

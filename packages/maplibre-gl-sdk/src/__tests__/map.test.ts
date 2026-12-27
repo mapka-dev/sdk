@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { StyleSpecification } from "maplibre-gl";
 import { MapkaMap } from "../map.js";
-import type { MapkaHoverPopup } from "../modules/hoverPopup.js";
 import type { MapkaLayerPopupOptions } from "../types/popup.js";
 
 type Listener = (event: object) => void;
@@ -10,28 +9,33 @@ const canvas = document.createElement("canvas");
 
 vi.mock("maplibre-gl", () => ({
   Popup: class {
-    setDOMContent = () => this;
-    setLngLat = () => this;
-    addTo = () => this;
-    remove = vi.fn();
+    public setDOMContent = () => this;
+    public setLngLat = () => this;
+    public addTo = () => this;
+    public remove = vi.fn();
   },
   /** Keeps its layers across setStyle, as MapLibre does when only their metadata changes */
   Map: class {
-    listeners: Record<string, Listener> = {};
-    layers: Record<string, { metadata: unknown }> = { prices: { metadata: {} } };
-    getCanvas = () => canvas;
-    getZoom = () => 5;
-    isMoving = () => false;
-    getLayersOrder = () => Object.keys(this.layers);
-    getLayer = (id: string) => this.layers[id];
-    queryRenderedFeatures = () => [
+    public listeners: Record<string, Listener> = {};
+    public layers: Record<string, { metadata: unknown }> = { prices: { metadata: {} } };
+    public getCanvas = vi.fn(() => canvas);
+    public getZoom = vi.fn(() => 5);
+    public isMoving = vi.fn(() => false);
+    public getLayersOrder = () => Object.keys(this.layers);
+    public getLayer = (id: string) => this.layers[id];
+    public queryRenderedFeatures = vi.fn(() => [
       { geometry: { type: "Point" }, properties: {}, state: {}, layer: { id: "prices" } },
-    ];
-    setMissingStyleImageResolver() {}
-    on(type: string, listener: Listener) {
+    ]);
+
+    // oxlint-disable-next-line class-methods-use-this -- MapkaMap calls it through super, which needs a prototype method
+    public setMissingStyleImageResolver() {}
+
+    public on(type: string, listener: Listener) {
       this.listeners[type] = listener;
     }
-    setStyle(
+
+    // oxlint-disable-next-line class-methods-use-this -- MapkaMap calls it through super, which needs a prototype method
+    public setStyle(
       style: StyleSpecification,
       { transformStyle }: { transformStyle: (prev: undefined, next: StyleSpecification) => void },
     ) {
@@ -49,13 +53,14 @@ const styleWith = (popup: MapkaLayerPopupOptions): StyleSpecification => ({
 function createMap() {
   const map = new MapkaMap({ apiKey: "key", container: "map" });
   const { listeners } = map as unknown as { listeners: Record<string, Listener> };
-  const point = () =>
-    listeners.mousemove?.({
+  const point = () => {
+    listeners.mousemove({
       lngLat: { toArray: () => [0, 0] },
       point: { x: 0, y: 0 },
       originalEvent: { target: canvas },
     });
-  const text = () => (map.hoverPopup as MapkaHoverPopup | null)?.container.textContent;
+  };
+  const text = () => map.hoverPopup?.container.textContent;
   return { map, listeners, point, text };
 }
 
@@ -67,7 +72,7 @@ describe("MapkaMap", () => {
     point();
     expect(text()).toBe("Old");
 
-    listeners.mouseout?.({});
+    listeners.mouseout({});
     expect(map.hoverPopup).toBeNull();
   });
 

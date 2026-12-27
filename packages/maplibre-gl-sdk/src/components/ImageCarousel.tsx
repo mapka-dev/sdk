@@ -18,14 +18,14 @@ export function ImageCarousel({
   const handlePrev = (e: Event) => {
     e.stopPropagation();
     if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
+      setCurrentIndex(prev => prev - 1);
     }
   };
 
   const handleNext = (e: Event) => {
     e.stopPropagation();
     if (currentIndex < imageUrls.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
+      setCurrentIndex(prev => prev + 1);
     }
   };
 
@@ -40,7 +40,7 @@ export function ImageCarousel({
             <img
               key={index}
               src={url}
-              alt={title || `Image ${index + 1}`}
+              alt={title ? title : `Image ${index + 1}`}
               class="mapka-popup-carousel-image mapka-popup-image"
             />
           ))}

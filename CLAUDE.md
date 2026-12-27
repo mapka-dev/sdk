@@ -23,8 +23,8 @@ yarn build:watch        # Build in watch mode
 ### Linting
 
 ```bash
-yarn lint               # Lint and auto-fix with Biome
-yarn check              # Check code with Biome (includes linting + formatting)
+yarn lint               # oxlint (type-aware, formatting included)
+yarn lint:fix           # oxlint --fix: write the formatting; rerun until clean, one pass can expose the next
 ```
 
 ### Testing & CI
@@ -95,10 +95,7 @@ Located in `packages/maplibre-gl-sdk/`, this package extends MapLibre GL JS with
 
 **Imports**: Use `.js` extensions in TypeScript imports (e.g., `from "./map.js"`) - required for ESM compatibility
 
-**Linting**: Biome extends `@chyzwar/biome-config/react` with custom rules:
-
-- Import organization is disabled
-- `noShadowRestrictedNames` is off
+**Linting**: oxlint on `@chyzwar/oxlint-config/react` (type-aware through `oxlint-tsgolint`; repo additions in `oxlint.config.ts`). The preset's `@stylistic` rules are the formatter. Fix a finding rather than suppress it; a suppression is `// oxlint-disable-next-line <rule> -- <reason>`.
 
 **Commit Messages**: Follow Conventional Commits format - enforced by lint-staged and used for automated changelog generation
 

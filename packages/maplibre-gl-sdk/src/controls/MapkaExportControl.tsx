@@ -27,10 +27,10 @@ const Button = ({ isExporting, onClick }: { isExporting: boolean; onClick: () =>
 export class MapkaExportControl implements IControl {
   private map: MapkaMap | undefined;
   private container: HTMLDivElement | undefined;
-  private options: MapkaExportControlOptions;
+  private readonly options: MapkaExportControlOptions;
   private isExporting = false;
 
-  constructor(options: MapkaExportControlOptions = {}) {
+  public constructor(options: MapkaExportControlOptions = {}) {
     this.options = {
       filename: "map-export",
       ...options,
@@ -46,11 +46,11 @@ export class MapkaExportControl implements IControl {
     link.remove();
   }
 
-  private handleError(error: Error) {
+  private handleError(error: unknown) {
     this.map?.logger.error(error, "Failed to export map image");
   }
 
-  private onClick = async (): Promise<void> => {
+  private readonly onClick = (): void => {
     if (!this.map || this.isExporting) return;
 
     this.isExporting = true;
@@ -63,8 +63,12 @@ export class MapkaExportControl implements IControl {
         hidePopups: false,
         ...this.options,
       })
-      .then((img) => this.downloadImage(img))
-      .catch((error) => this.handleError(error))
+      .then((img) => {
+        this.downloadImage(img);
+      })
+      .catch((error: unknown) => {
+        this.handleError(error);
+      })
       .finally(() => {
         this.isExporting = false;
         this.render();
@@ -101,7 +105,7 @@ export class MapkaExportControl implements IControl {
   public onRemove(): void {
     this.unmountControl();
 
-    this.container?.remove?.();
+    this.container?.remove();
 
     this.container = undefined;
     this.map = undefined;

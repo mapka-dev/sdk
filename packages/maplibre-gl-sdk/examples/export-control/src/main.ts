@@ -11,7 +11,7 @@ import {
 setWorkerUrl(workerUrl);
 
 const map = new Map({
-  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY,
+  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY as string,
   container: "map",
   style: "https://api.mapka.dev/v1/maputnik/styles/osm-liberty.json",
   center: [16, 51],

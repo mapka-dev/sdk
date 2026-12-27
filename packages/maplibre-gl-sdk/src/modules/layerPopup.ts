@@ -1,4 +1,3 @@
-import { get } from "es-toolkit/compat";
 import { evaluate } from "./expression.js";
 import { closeHoverPopup, showHoverPopup } from "./hoverPopup.js";
 import { closeOnMapClickPopups, getPopupId } from "./popup.js";
@@ -13,7 +12,7 @@ import type {
 
 type LayerPopup = MapkaLayerPopupOptions | boolean | undefined;
 
-const layerPopup = (metadata: unknown) => get(metadata, "mapka.popup") as LayerPopup;
+const layerPopup = (metadata: unknown) => (metadata as { mapka?: { popup?: LayerPopup } } | undefined)?.mapka?.popup;
 
 /** MapLibre's style diff ignores the metadata of the layers it keeps */
 export function updateLayerMetadata(map: MapkaMap, { layers }: StyleSpecification) {
@@ -29,11 +28,11 @@ function genericPropertiesToPopup(feature: MapGeoJSONFeature, lngLat: LngLat): M
   const { id, properties, layer } = feature;
 
   return {
-    id: id ?? properties.id ?? getPopupId(layer),
+    id: (id ?? properties.id ?? getPopupId(layer)) as string,
     lngLat: lngLat.toArray(),
     content: {
       title: layer.id,
-      rows: Object.entries(properties).map(([key, value]) => ({
+      rows: Object.entries<unknown>(properties).map(([key, value]) => ({
         name: key,
         value: value,
       })),
@@ -47,7 +46,7 @@ function popupContent(
   zoom: number,
 ): MapkaPopupContent | null {
   const text = (value: unknown) => {
-    const evaluated = evaluate(value, feature, zoom);
+    const evaluated = evaluate(value, feature, zoom) as string | number | boolean | null | undefined;
     return evaluated == null ? undefined : String(evaluated);
   };
 
@@ -72,8 +71,9 @@ export function openClickPopups(map: MapkaMap, { lngLat, point }: MapMouseEvent)
     const popup = layerPopup(map.getLayer(feature.layer.id)?.metadata);
     if (popup === true) {
       popups.push(genericPropertiesToPopup(feature, lngLat));
-    } else if (popup && popup.trigger !== "hover") {
-      const id = evaluate(popup.id, feature, zoom);
+    }
+    else if (popup && popup.trigger !== "hover") {
+      const id = evaluate(popup.id, feature, zoom) as string | number | null | undefined;
       const content = popupContent(popup.content, feature, zoom);
       if (content) {
         popups.push({
@@ -113,13 +113,14 @@ export function updateHoverPopup(map: MapkaMap, { lngLat, point, originalEvent }
   }
 
   const contents = hoverContents(map);
-  const [feature] = map.queryRenderedFeatures(point, { layers: [...contents.keys()] });
+  const feature = map.queryRenderedFeatures(point, { layers: [...contents.keys()] }).at(0);
   const configured = feature && contents.get(feature.layer.id);
   const content = configured && popupContent(configured, feature, map.getZoom());
 
   if (content) {
     showHoverPopup(map, lngLat, content);
-  } else {
+  }
+  else {
     closeHoverPopup(map);
   }
 }

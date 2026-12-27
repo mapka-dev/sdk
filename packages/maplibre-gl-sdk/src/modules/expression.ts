@@ -11,8 +11,9 @@ function parse(expression: object) {
     if (result === "error") {
       console.warn("Invalid popup expression", expression, value);
       parsed.set(expression, null);
-    } else {
-      parsed.set(expression, result === "success" ? value : null);
+    }
+    else {
+      parsed.set(expression, value);
     }
   }
   return parsed.get(expression);

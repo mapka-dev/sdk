@@ -18,14 +18,14 @@ const DEFAULT_PIN_OFFSET: [number, number] = [0, -14];
  * @see https://github.com/maplibre/maplibre-gl-js/blob/master/src/ui/marker.ts#L457
  */
 const DEFAULT_MARKET_OFFSET = {
-  top: [0, 0],
+  "top": [0, 0],
   "top-left": [0, 0],
   "top-right": [0, 0],
-  bottom: [0, -38.1],
+  "bottom": [0, -38.1],
   "bottom-left": [9.54594154601839, -34.14594154601839],
   "bottom-right": [-9.54594154601839, -34.14594154601839],
-  left: [13.5, -24.6],
-  right: [-13.5, -24.6],
+  "left": [13.5, -24.6],
+  "right": [-13.5, -24.6],
 } as Offset;
 
 export function getMarkerId(marker: { id?: string }) {
@@ -49,7 +49,8 @@ const markerPopupOptions = (
       id,
       lngLat: latLng,
     };
-  } else {
+  }
+  else {
     return {
       ...popupOptions,
       id,
@@ -71,46 +72,48 @@ function setupMarkerPopupListeners(
 
   if (options.draggable) {
     marker.on("dragend", () => {
-      if (map.popups.find((p) => p.ids.includes(popupId))) {
+      if (map.popups.find(p => p.ids.includes(popupId))) {
         map.updatePopup(popupOptions);
       }
     });
     marker.on("drag", () => {
-      if (map.popups.find((p) => p.ids.includes(popupId))) {
+      if (map.popups.find(p => p.ids.includes(popupId))) {
         map.updatePopup(popupOptions);
       }
     });
   }
 
   if (popup.trigger === "always") {
-    if (!map.popups.find((p) => p.ids.includes(popupId))) {
+    if (!map.popups.find(p => p.ids.includes(popupId))) {
       map.openPopup(popupOptions);
     }
 
     markerElement.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!map.popups.find((p) => p.ids.includes(popupId))) {
+      if (!map.popups.find(p => p.ids.includes(popupId))) {
         map.openPopup(popupOptions);
       }
     });
-  } else if (popup.trigger === "click") {
+  }
+  else if (popup.trigger === "click") {
     markerElement.style.cursor = "pointer";
     markerElement.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!map.popups.find((p) => p.ids.includes(popupId))) {
+      if (!map.popups.find(p => p.ids.includes(popupId))) {
         map.openPopup(popupOptions);
       }
     });
-  } else if (popup.trigger === "hover") {
+  }
+  else if (popup.trigger === "hover") {
     markerElement.addEventListener("mouseenter", (e) => {
       e.stopPropagation();
-      if (!map.popups.find((p) => p.ids.includes(popupId))) {
+      if (!map.popups.find(p => p.ids.includes(popupId))) {
         map.openPopup(popupOptions);
       }
     });
     markerElement.addEventListener("mouseleave", (e) => {
       e.stopPropagation();
-      if (map.popups.find((p) => p.ids.includes(popupId))) {
+      if (map.popups.find(p => p.ids.includes(popupId))) {
         map.closePopup(popupId);
       }
     });
@@ -133,7 +136,7 @@ function applyMarkerColors(element: HTMLElement, color?: string) {
   if (!color) {
     return;
   }
-  for (const el of element.querySelectorAll('[fill]:not([fill="none"])')) {
+  for (const el of element.querySelectorAll("[fill]:not([fill=\"none\"])")) {
     el.setAttribute("fill", color);
   }
   const svg = element.querySelector("svg");
@@ -169,7 +172,7 @@ function createMarkerElement(
 
 export function addMarkers(currentMap: MapkaMap, markersOptions: MapkaMarkerOptions[]) {
   for (const markerOptions of markersOptions) {
-    const { lngLat, popup, icon, offset = DEFAULT_PIN_OFFSET, ...rest } = markerOptions;
+    const { lngLat, popup, icon: _icon, offset = DEFAULT_PIN_OFFSET, ...rest } = markerOptions;
 
     const markerOpts: MarkerOptions = {
       ...rest,
@@ -191,7 +194,7 @@ export function addMarkers(currentMap: MapkaMap, markersOptions: MapkaMarkerOpti
 }
 
 export function removeMarkersByIds(map: MapkaMap, ids: string[]) {
-  const removedMarkers = remove(map.markers, (marker) => ids.includes(marker.id));
+  const removedMarkers = remove(map.markers, marker => ids.includes(marker.id));
   for (const marker of removedMarkers) {
     marker.marker.remove();
   }
