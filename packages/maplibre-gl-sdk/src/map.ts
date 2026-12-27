@@ -43,6 +43,7 @@ const noopTransformRequest: RequestTransformFunction = (url) => {
 
 const createTransformRequest =
   (apiKey: string, transformRequest?: RequestTransformFunction | null): RequestTransformFunction =>
+    // oxlint-disable-next-line typescript/promise-function-async -- MapLibre takes a plain value too; a promise would delay every request
     (url) => {
       if (url.includes("mapka.dev") || url.includes("mapka.localhost")) {
         return {
@@ -79,13 +80,13 @@ interface Logger {
 }
 
 export class MapkaMap extends maplibregl.Map {
-  static env: string = "prod";
+  public static env = "prod";
 
   public logger: Logger = console;
   public markers: MapMapkaMarker[] = [];
 
-  public maxPopups: number = 1;
-  public scrollPopups: boolean = true;
+  public maxPopups = 1;
+  public scrollPopups = true;
   public popups: MapMapkaPopup[] = [];
   public hoverPopup: MapkaHoverPopup | null = null;
 

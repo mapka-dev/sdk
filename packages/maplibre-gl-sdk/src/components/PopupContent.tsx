@@ -35,7 +35,7 @@ export function PopupContent({
   description,
   rows,
   closeButton,
-  imageUrls = [],
+  imageUrls,
   primaryAction,
   onClose,
 }: PopupProps) {

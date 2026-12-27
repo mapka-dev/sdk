@@ -13,7 +13,7 @@ function parse(expression: object) {
       parsed.set(expression, null);
     }
     else {
-      parsed.set(expression, result === "success" ? value : null);
+      parsed.set(expression, value);
     }
   }
   return parsed.get(expression);

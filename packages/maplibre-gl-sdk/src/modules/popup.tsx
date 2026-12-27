@@ -13,7 +13,9 @@ export function getPopupId(popup: { id?: string }) {
 }
 
 function getOnClose(map: MapkaMap, id: string) {
-  return () => { closePopupsByIds(map, [id]); };
+  return () => {
+    closePopupsByIds(map, [id]);
+  };
 }
 
 function hasObjectContent(options: MapkaPopupOptions[]) {
@@ -42,13 +44,13 @@ function resolveContentCreators(options: MapkaPopupOptions[]): MapkaPopupOptions
 }
 
 function createNewPopup(map: MapkaMap, options: MapkaPopupOptionsResolved[]) {
-  const [{ lngLat, id, content, closeButton, ...opts }] = options;
+  const [{ lngLat, id, content, closeButton: _closeButton, ...opts }] = options;
 
   const ids = options.map(getPopupId);
   const container = document.createElement("div");
   container.classList.add("mapka-popup-container");
 
-  let popup: Popup | undefined;
+  let popup: Popup;
   if (options.length > 1) {
     render(<PopupList items={options} />, container);
 
@@ -84,8 +86,6 @@ function createNewPopup(map: MapkaMap, options: MapkaPopupOptionsResolved[]) {
     }
   }
 
-  if (!popup) return;
-
   map.popups.push({
     container,
     ids,
@@ -117,7 +117,7 @@ export function reconciliatePopups(map: MapkaMap, options: MapkaPopupOptions[] =
     if (action.type === "close") {
       closePopupsByIds(map, action.ids);
     }
-    else if (action.type === "create") {
+    else {
       createNewPopup(map, action.options);
     }
   }
@@ -131,7 +131,7 @@ export function closeOnMapClickPopups(map: MapkaMap) {
   const popupsToCloseOnMapClick = remove(map.popups, (popup) => {
     const [first] = popup.options;
     return (
-      popup.ids.length > 1 || first?.closeOnClick === true || first?.closeOnClick === undefined
+      popup.ids.length > 1 || first.closeOnClick === true || first.closeOnClick === undefined
     );
   });
   for (const popup of popupsToCloseOnMapClick) {

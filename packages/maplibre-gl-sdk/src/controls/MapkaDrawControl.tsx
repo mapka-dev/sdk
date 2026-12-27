@@ -143,7 +143,7 @@ export class MapkaDrawControl implements IControl {
   private draw: TerraDraw | undefined;
   private readonly options: Required<MapkaDrawControlOptions>;
 
-  constructor({
+  public constructor({
     modes = defaultModes,
     defaultMode = defaultDefaultMode,
   }: MapkaDrawControlOptions = {}) {
@@ -271,7 +271,7 @@ export class MapkaDrawControl implements IControl {
   private readonly handleModeChange = (mode: DrawMode): void => {
     if (!this.draw) return;
 
-    const activeMode = this.draw?.getMode();
+    const activeMode = this.draw.getMode();
 
     if (activeMode === mode) {
       this.draw.setMode("static");
@@ -340,7 +340,7 @@ export class MapkaDrawControl implements IControl {
     this.cleanListeners();
     this.unmountControl();
 
-    this.container?.remove?.();
+    this.container?.remove();
 
     this.container = undefined;
     this.map = undefined;

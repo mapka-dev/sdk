@@ -12,7 +12,8 @@ export interface MapkaPopupAction {
 
 export type MapkaLayerPopupRow = {
   name: ExpressionSpecification | string;
-  value: ExpressionSpecification | unknown;
+  /** An expression, or the value itself */
+  value: unknown;
 };
 
 export interface MapkaPopupContent {

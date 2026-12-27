@@ -172,7 +172,7 @@ function createMarkerElement(
 
 export function addMarkers(currentMap: MapkaMap, markersOptions: MapkaMarkerOptions[]) {
   for (const markerOptions of markersOptions) {
-    const { lngLat, popup, icon, offset = DEFAULT_PIN_OFFSET, ...rest } = markerOptions;
+    const { lngLat, popup, icon: _icon, offset = DEFAULT_PIN_OFFSET, ...rest } = markerOptions;
 
     const markerOpts: MarkerOptions = {
       ...rest,

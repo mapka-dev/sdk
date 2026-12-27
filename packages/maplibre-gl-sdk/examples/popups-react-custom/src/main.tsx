@@ -135,7 +135,7 @@ const markers: MapkaMarkerOptions[] = points.features.map((feature, index) => {
 
 // Initialize the map centered on US
 const map = new MapkaMap({
-  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY,
+  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY as string,
   container: "map",
   style: MapStyle.MaputnikOSMLiberty,
   center: [-98.5795, 39.8283],

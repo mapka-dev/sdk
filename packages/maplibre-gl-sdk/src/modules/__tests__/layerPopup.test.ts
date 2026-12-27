@@ -76,7 +76,7 @@ describe("updateHoverPopup", () => {
     expect(map.hoverPopup?.popup.setLngLat).toHaveBeenLastCalledWith({
       lng: 10,
       lat: 20,
-      toArray: expect.any(Function),
+      toArray: expect.any(Function) as unknown,
     });
   });
 
@@ -215,7 +215,9 @@ describe("closeHoverPopup", () => {
   it("does nothing without an open popup", () => {
     const map = createMap([], null);
 
-    expect(() => { closeHoverPopup(map); }).not.toThrow();
+    expect(() => {
+      closeHoverPopup(map);
+    }).not.toThrow();
   });
 });
 

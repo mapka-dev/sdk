@@ -6,7 +6,7 @@ import { setWorkerUrl, Map, MapStyle, type MapkaMarkerOptions } from "@mapka/map
 setWorkerUrl(workerUrl);
 
 const map = new Map({
-  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY,
+  apiKey: import.meta.env.VITE_MAPKA_PUBLIC_API_KEY as string,
   container: "map",
   style: MapStyle.MaputnikOSMLiberty,
   center: [16, 51],
