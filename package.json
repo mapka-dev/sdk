@@ -11,8 +11,8 @@
   },
   "scripts": {
     "dev": "runner dev",
-    "lint": "runner lint",
-    "check": "runner check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "build": "runner build",
     "build:watch": "runner build:watch",
     "styles": "runner styles",
@@ -28,8 +28,7 @@
     ]
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@chyzwar/biome-config": "^0.4.4",
+    "@chyzwar/oxlint-config": "^0.3.0",
     "@chyzwar/runner": "^0.14.2",
     "@lerna-lite/cli": "^5.9.1",
     "@lerna-lite/publish": "^5.9.1",
@@ -39,6 +38,8 @@
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },
@@ -54,7 +55,7 @@
     }
   },
   "lint-staged": {
-    "*.{js,ts,tsx}": "yarn lint"
+    "*.{js,ts,tsx}": "oxlint --fix --no-error-on-unmatched-pattern"
   },
   "packageManager": "yarn@4.18.1"
 }
